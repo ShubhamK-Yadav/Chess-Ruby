@@ -1,16 +1,21 @@
 class Tile
+  SIZE = 75
+  X_POS = 30
+  Y_POS = 30
+  Z_VALUE = 2
+
   def initialize(
-    size: 75,
-    x: 30,
-    y: 30,
+    size: SIZE,
+    x: X_POS,
+    y: Y_POS,
     row: 0,
     col: 0,
     color: 'black',
     piece: nil
-    )
+  )
     @size = size
-    @x= x
-    @y= y
+    @x = x
+    @y = y
     @row = row
     @col = col
     @color = color
@@ -18,24 +23,18 @@ class Tile
     create_tile
   end
 
+  attr_accessor :piece
+  attr_reader :row, :col, :x, :y, :size, :color
+
+  private
+
   def create_tile
-    @tile_shape = Square.new(
-      size: @size,
-      x: @x,
-      y: @y,
-      color: @color,
-      z: 2,
+    Square.new(
+      size:,
+      x:,
+      y:,
+      color:,
+      z: Z_VALUE
     )
   end
-
-  def tile_shape_color
-    @tile_shape.color
-  end
-
-  def change_tile_shape_color(color:)
-    @tile_shape.color = color
-  end
-
-  attr_accessor :piece, :color
-  attr_reader :row, :col, :x, :y, :size
 end
