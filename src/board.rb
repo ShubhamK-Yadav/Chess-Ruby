@@ -124,6 +124,13 @@ class Board
     @dragging_piece = @origin_tile.piece
     @valid_move_tiles = @dragging_piece.find_moves(board_state: @board_state, current_tile: @origin_tile)
 
+    safe_move_tiles = Set.new
+    @valid_move_tiles.each do |move_tile|
+      king_safety = !exposes_king?(from: @origin_tile, to: move_tile)
+      safe_move_tiles << move_tile if king_safety
+    end
+
+    @valid_move_tiles = safe_move_tiles
     if @dragging_piece.instance_of?(King)
       @valid_move_tiles -= attacked_tiles_by(color: enemy_of(color: @dragging_piece.color))
     end
@@ -255,6 +262,23 @@ class Board
     king_tile = find_king_tile(color:)
     attacked_tiles = attacked_tiles_by(color: enemy_of(color:))
     attacked_tiles.include?(king_tile)
+  end
+
+  def exposes_king?(from:, to:)
+    return if to.nil?
+
+    from_tile_piece = from.piece
+    to_tile_piece = to&.piece
+
+    # simulating a move
+    to.piece = @dragging_piece
+    from.piece = nil
+    king_safety = king_in_check?(color: @player_turn)
+
+    # reverting the move
+    from.piece = from_tile_piece
+    to.piece = to_tile_piece
+    king_safety
   end
 
   def show_king_check(tile:)
