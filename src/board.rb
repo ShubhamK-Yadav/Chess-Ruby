@@ -28,8 +28,6 @@ class Board
   attr_reader :grid
 
   def initialize(
-    rows: ROWS,
-    cols: COLS,
     width: WIDTH,
     height: HEIGHT
   )

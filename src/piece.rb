@@ -39,7 +39,7 @@ class Piece
     current_row = current_tile.row
     current_col = current_tile.col
 
-    directional_moves = directions.map do |delta_row, delta_col|
+    directions.map do |delta_row, delta_col|
       scan_for_moves(
         board_state:,
         current_row:,
@@ -48,8 +48,7 @@ class Piece
         delta_col:,
         attack:
       )
-    end
-    directional_moves.reduce(Set.new, :|)
+    end.reduce(Set.new, :|)
   end
 
   attr_reader :name, :sprite, :color

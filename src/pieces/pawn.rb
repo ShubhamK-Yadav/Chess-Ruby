@@ -1,6 +1,9 @@
 require_relative '../piece.rb'
 
 class Pawn < Piece
+  TOTAL_COLS = 8
+  TOTAL_ROWS = 8
+
   def row_delta
     color == 'white' ? -1 : 1
   end
@@ -35,13 +38,13 @@ class Pawn < Piece
   def diag_move_tiles(board_state:, current_row:, current_col:)
     tiles = Set.new
 
-    if (current_row + row_delta).between?(0, 7)
+    if (current_row + row_delta).between?(0, TOTAL_ROWS - 1)
       if (current_col - 1) >= 0
         left_tile = board_state[current_row + row_delta][current_col - 1]
         tiles << left_tile unless left_tile.nil?
       end
 
-      if (current_col + 1) <= 7
+      if (current_col + 1) <= TOTAL_COLS - 1
         right_tile = board_state[current_row + row_delta][current_col + 1]
         tiles << right_tile unless right_tile.nil?
       end
