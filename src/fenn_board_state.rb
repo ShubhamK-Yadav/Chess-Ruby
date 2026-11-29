@@ -45,16 +45,9 @@ class FennBoardState
     tile.piece = curr_piece
   end
 
-  def self.encode 
+  def self.encode
   end
 
-  # def self.validate(board_state:)
-  #   if board_state == valid
-  #     return true
-  #   else
-  #     pp "The provided board state is invalid!"
-  #     return false
-  #   end
-  # end
+  def validate
+  end
 end
-

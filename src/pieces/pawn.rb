@@ -1,6 +1,10 @@
 require_relative '../piece.rb'
 
 class Pawn < Piece
+  TOTAL_COLS = 8
+  TOTAL_ROWS = 8
+  CAPTURE_COL_OFFSET = [-1, 1].freeze
+
   def row_delta
     color == 'white' ? -1 : 1
   end
@@ -11,11 +15,11 @@ class Pawn < Piece
     current_col = current_tile.col
 
     # check out of bounds (row 0 and 7)
-    if (current_row + row_delta).between?(0, 7)
+    if (current_row + row_delta).between?(0, TOTAL_ROWS - 1)
       first_tile = board_state[current_row + row_delta][current_col]
       valid_move_tiles << first_tile if first_tile.piece.nil?
 
-      unless @moved
+      unless moved
         second_tile = board_state[current_row + (row_delta * 2)][current_col]
         valid_move_tiles << second_tile if second_tile.piece.nil? && first_tile.piece.nil?
       end
@@ -34,19 +38,14 @@ class Pawn < Piece
 
   def diag_move_tiles(board_state:, current_row:, current_col:)
     tiles = Set.new
+    row = current_row + row_delta
 
-    if (current_row + row_delta).between?(0, 7)
-      if (current_col - 1) >= 0
-        left_tile = board_state[current_row + row_delta][current_col - 1]
-        tiles << left_tile unless left_tile.nil?
-      end
+    return tiles unless row.between?(0, TOTAL_ROWS - 1)
 
-      if (current_col + 1) <= 7
-        right_tile = board_state[current_row + row_delta][current_col + 1]
-        tiles << right_tile unless right_tile.nil?
-      end
+    CAPTURE_COL_OFFSET.each do |offset|
+      col = current_col + offset
+      tiles << board_state[row][col] if col.between?(0, TOTAL_COLS - 1)
     end
-
     tiles
   end
 
@@ -56,7 +55,6 @@ class Pawn < Piece
     diag_tiles.each do |tile|
       valid_move_tiles << tile if !tile.piece.nil? && tile&.piece&.color != color
     end
-
     valid_move_tiles
   end
 
