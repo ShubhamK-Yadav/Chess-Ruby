@@ -18,12 +18,12 @@ class Piece
   end
 
   def set_sprite
-    image_path = "../assets/#{@color}_#{@name.to_s.downcase}.png"
+    image_path = "../assets/#{color}_#{name.to_s.downcase}.png"
 
     Image.new(
       image_path,
-      x: @x,
-      y: @y,
+      x:,
+      y:,
       z: PIECE_Z,
       width: PIECE_W,
       height: PIECE_H
@@ -31,8 +31,8 @@ class Piece
   end
 
   def move_sprite(x:, y:)
-    @sprite.x = x
-    @sprite.y = y
+    sprite.x = x
+    sprite.y = y
   end
 
   def find_moves(board_state:, current_tile:, attack: false)
@@ -51,8 +51,8 @@ class Piece
     end.reduce(Set.new, :|)
   end
 
-  attr_reader :name, :sprite, :color
-  attr_accessor :x, :y, :moved, :attacking_tiles
+  attr_reader :name, :color
+  attr_accessor :x, :y, :moved, :attacking_tiles, :sprite
 
   private
 
