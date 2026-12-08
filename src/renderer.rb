@@ -49,5 +49,41 @@ class Renderer
     )
   end
 
+  def self.highlight_valid_moves(tiles:)
+    return if tiles.nil?
 
+    board.overlay_tiles = tiles.map do |tile|
+      Square.new(
+        x: tile.x,
+        y: tile.y,
+        size: tile.size,
+        color: 'green',
+        opacity: 0.6,
+        z: 15
+      )
+    end
+  end
+
+  def self.clear_highlights
+    overlay_tiles&.each(&:remove)
+    board.overlay_tiles = []
+  end
+
+  def self.show_king_check(tile:)
+    return if tile.nil?
+
+    board.check_tile = Square.new(
+      x: tile.x,
+      y: tile.y,
+      size: tile.size,
+      color: 'red',
+      opacity: 0.6,
+      z: 15
+    )
+  end
+
+  def self.clear_king_check
+    check_tile&.remove
+    board.check_tile = nil
+  end
 end
