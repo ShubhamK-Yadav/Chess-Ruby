@@ -1,4 +1,9 @@
 class Input_Handler
+  SHIFT_X_BY = 10
+  SHIFT_Y_BY = 5
+  PIECE_WIDTH = 50
+  PIECE_HEIGHT = 64
+
   attr_accessor :check_tile, :origin_tile, :target_tile, :dragging_piece,
                 :valid_move_tiles, :overlay_tiles, :player_turn
   def register_events
@@ -15,6 +20,8 @@ class Input_Handler
     end
   end
 
+  private
+
   def start_drag(x:, y:)
     tile = tile_at(x:, y:)
     return unless tile
@@ -25,42 +32,29 @@ class Input_Handler
 
     self.dragging_piece = origin_tile.piece
     valid_move_tiles = dragging_piece.find_moves(board_state: grid, current_tile: origin_tile)
-
-    safe_move_tiles = Set.new
-    valid_move_tiles.each do |move_tile|
-      king_safety = !exposes_king?(from: origin_tile, to: move_tile)
-      safe_move_tiles << move_tile if king_safety
-    end
-
-    valid_move_tiles = safe_move_tiles
-    if dragging_piece.instance_of?(King)
-      valid_move_tiles -= attacked_tiles_by(color: enemy_of(color: dragging_piece.color))
-    end
-
-    highlight_valid_moves(tiles: valid_move_tiles)
+    SharedGameLogic.find_safe_moves(move_tiles: valid_move_tiles, from_tile: origin_tile)
   end
 
   def drag(x:, y:)
     return unless dragging_piece
 
     dragging_piece.move_sprite(
-      x: x - PIECE_WIDTH/2,
-      y: y - PIECE_HEIGHT/2
+      x: x - PIECE_WIDTH / 2,
+      y: y - PIECE_HEIGHT / 2
     )
   end
 
   def drop(x:, y:)
     return unless dragging_piece
 
-    # find the valid tiles if there is a piece selected
-    self.target_tile = tile_at(x:, y:) || origin_tile
-
-    x = target_tile.x + SHIFT_X_POS
-    y = target_tile.y + SHIFT_Y_POS
-
     # change the color of the tile back to original color
     clear_highlights
 
+    # find the valid tiles if there is a piece selected
+    self.target_tile = tile_at(x:, y:) || origin_tile
+
+    x = target_tile.x + SHIFT_X_BY
+    y = target_tile.y + SHIFT_Y_BY
     valid_tile_status = target_tile_valid?(target_tile:)
 
     if valid_tile_status
@@ -76,7 +70,7 @@ class Input_Handler
       target_tile.piece = dragging_piece
       dragging_piece.moved = true
       origin_tile.piece = nil
-      change_player_turn
+      SharedGameLogic.change_player_turn
 
       if king_in_check?(color: player_turn)
         tile = find_king_tile(color: player_turn)

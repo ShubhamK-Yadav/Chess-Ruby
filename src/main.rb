@@ -19,9 +19,11 @@ window = GameWindow.new(
 )
 
 board = Board.new(width: BOARD_WIDTH, height: BOARD_HEIGHT)
+input_handler = Input_Handler.new
+
 board.create_board
 FennBoardState.decode(board_state_string: INITIAL_BOARD_STATE, empty_board_state: board.grid)
-board.register_events
+input_handler.register_events
 
 window.show_window
 show

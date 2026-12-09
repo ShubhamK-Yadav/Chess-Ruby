@@ -10,14 +10,6 @@ class Board
   Y_POS = 100
   WIDTH = 600
   HEIGHT = 600
-  SHIFT_X_POS = 10
-  SHIFT_Y_POS = 5
-  BOARD_Z = 10
-
-  PIECE_WIDTH = 50
-  PIECE_HEIGHT = 64
-  PIECE_Z = 20
-
   attr_reader :grid
 
   def initialize(
@@ -26,7 +18,6 @@ class Board
   )
     @width = width
     @height = height
-    @player_turn = 'white'
   end
 
   def tile_size
@@ -53,5 +44,5 @@ class Board
 
   private
 
-  attr_reader :width, :height
+  attr_reader :width
 end

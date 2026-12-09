@@ -12,78 +12,80 @@ class Renderer
   LABEL_SIZE = 12
   LABEL_Z = 5
 
-  def self.label_rows_and_cols(row:, col:, tile_size:)
-    numerical_val = (ROWS - row).to_s
-    alphabetical_val = ('a'.ord + col).chr
-    x = (col * tile_size) + X_POS
-    y = (row * tile_size) + Y_POS
-    color = (row + col).odd? ? 'white' : 'black'
+  class << self
+    def label_rows_and_cols(row:, col:, tile_size:)
+      numerical_val = (ROWS - row).to_s
+      alphabetical_val = ('a'.ord + col).chr
+      x = (col * tile_size) + X_POS
+      y = (row * tile_size) + Y_POS
+      color = (row + col).odd? ? 'white' : 'black'
 
-    if col.zero?
-      draw_label(
-        numerical_val,
-        x: x + NUMBER_LABEL_X_OFFSET,
-        y: y + NUMBER_LABEL_Y_OFFSET,
-        color:
+      if col.zero?
+        draw_label(
+          numerical_val,
+          x: x + NUMBER_LABEL_X_OFFSET,
+          y: y + NUMBER_LABEL_Y_OFFSET,
+          color:
+        )
+      end
+
+      if row == 7
+        draw_label(
+          alphabetical_val,
+          x: x + tile_size - LETTER_LABEL_X_OFFSET,
+          y: y + tile_size - LETTER_LABEL_Y_OFFSET,
+          color:
+        )
+      end
+    end
+
+    def draw_label(text, x:, y:, color:)
+      Text.new(
+        text,
+        x:,
+        y:,
+        color:,
+        z: LABEL_Z,
+        size: LABEL_SIZE
       )
     end
 
-    if row == 7
-      draw_label(
-        alphabetical_val,
-        x: x + tile_size - LETTER_LABEL_X_OFFSET,
-        y: y + tile_size - LETTER_LABEL_Y_OFFSET,
-        color:
-      )
+    def highlight_valid_moves(tiles:)
+      return if tiles.nil?
+
+      board.overlay_tiles = tiles.map do |tile|
+        Square.new(
+          x: tile.x,
+          y: tile.y,
+          size: tile.size,
+          color: 'green',
+          opacity: 0.6,
+          z: 15
+        )
+      end
     end
-  end
 
-  def self.draw_label(text, x:, y:, color:)
-    Text.new(
-      text,
-      x:,
-      y:,
-      color:,
-      z: LABEL_Z,
-      size: LABEL_SIZE
-    )
-  end
+    def clear_highlights
+      overlay_tiles&.each(&:remove)
+      board.overlay_tiles = []
+    end
 
-  def self.highlight_valid_moves(tiles:)
-    return if tiles.nil?
+    def show_king_check(tile:)
+      return if tile.nil?
 
-    board.overlay_tiles = tiles.map do |tile|
-      Square.new(
+      board.check_tile = Square.new(
         x: tile.x,
         y: tile.y,
         size: tile.size,
-        color: 'green',
+        color: 'red',
         opacity: 0.6,
         z: 15
       )
     end
-  end
 
-  def self.clear_highlights
-    overlay_tiles&.each(&:remove)
-    board.overlay_tiles = []
-  end
-
-  def self.show_king_check(tile:)
-    return if tile.nil?
-
-    board.check_tile = Square.new(
-      x: tile.x,
-      y: tile.y,
-      size: tile.size,
-      color: 'red',
-      opacity: 0.6,
-      z: 15
-    )
-  end
-
-  def self.clear_king_check
-    check_tile&.remove
-    board.check_tile = nil
+    def clear_king_check
+      check_tile&.remove
+      board.check_tile = nil
+    end
   end
 end
