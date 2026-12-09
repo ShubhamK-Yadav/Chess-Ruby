@@ -41,6 +41,20 @@ class Board
     end
   end
 
+  def print_board
+    return puts 'Board has not been created yet' unless grid
+
+    separator = "  +#{'---+' * COLS}"
+
+    puts separator
+    grid.each_with_index do |row, i|
+      cells = row.map { |tile| " #{tile&.piece&.name || ' '} " }
+      puts "#{ROWS - i} |#{cells.join('|')}|"
+      puts separator
+    end
+    puts "    #{('a'..'h').first(COLS).join('   ')}"
+  end
+
   attr_reader :grid
 
   private
