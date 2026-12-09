@@ -2,6 +2,7 @@ require 'ruby2d'
 require_relative 'game_window'
 require_relative 'board'
 require_relative 'fenn_board_state'
+require_relative 'input_handler'
 
 TITLE = 'Chess Game!'.freeze
 WIDTH = 800
@@ -21,7 +22,7 @@ window = GameWindow.new(
 board = Board.new(width: BOARD_WIDTH, height: BOARD_HEIGHT)
 board.create_board
 FennBoardState.decode(board_state_string: INITIAL_BOARD_STATE, empty_board_state: board.grid)
-board.register_events
+Input_Handler.new(board: board)
 
 window.show_window
 show
