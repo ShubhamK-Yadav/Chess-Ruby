@@ -2,24 +2,24 @@ class SharedGameLogic
   @player_turn = 'white'
 
   class << self
-    attr_reader :player_turn
+    attr_accessor :player_turn
 
     def change_player_turn
       self.player_turn = player_turn == 'white' ? 'black' : 'white'
     end
 
-    def find_king_tile(color:)
-      grid.flatten.each do |tile|
+    def find_king_tile(color:, board_state:)
+      board_state.flatten.each do |tile|
         return tile if tile.piece.instance_of?(King) && tile.piece.color == color
       end
     end
 
-    def find_safe_moves(move_tiles:, from_tile:)
+    def find_safe_moves(move_tiles:, from_tile:, board_state:)
       curr_piece = from_tile.piece
       safe_move_tiles = Set.new
 
       move_tiles.each do |tile|
-        king_safety = !exposes_king?(from: from_tile, to: tile)
+        king_safety = !exposes_king?(from: from_tile, to: tile, piece: curr_piece, board_state:)
         safe_move_tiles << tile if king_safety
       end
 
@@ -31,7 +31,7 @@ class SharedGameLogic
     def attacked_tiles_by(color:, board_state:)
       attacked_tiles = Set.new
 
-      grid.flatten.each do |tile|
+      board_state.flatten.each do |tile|
         next if tile.piece.nil?
 
         curr_piece = tile.piece
@@ -51,22 +51,22 @@ class SharedGameLogic
       color == 'white' ? 'black' : 'white'
     end
 
-    def king_in_check?(color:)
-      king_tile = find_king_tile(color:)
-      attacked_tiles = attacked_tiles_by(color: enemy_of(color:))
+    def king_in_check?(color:, board_state:)
+      king_tile = find_king_tile(color:, board_state:)
+      attacked_tiles = attacked_tiles_by(color: enemy_of(color:), board_state:)
       attacked_tiles.include?(king_tile)
     end
 
-    def exposes_king?(from:, to:)
+    def exposes_king?(from:, to:, piece:, board_state:)
       return if to.nil?
 
       from_tile_piece = from.piece
       to_tile_piece = to&.piece
 
       # simulating a move
-      to.piece = dragging_piece
+      to.piece = piece
       from.piece = nil
-      king_safety = king_in_check?(color: player_turn)
+      king_safety = king_in_check?(color: player_turn, board_state:)
 
       # reverting the move
       from.piece = from_tile_piece
