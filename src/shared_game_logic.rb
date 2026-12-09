@@ -31,7 +31,7 @@ class SharedGameLogic
           board_state:
         )
       end
-      Renderer.highlight_valid_moves(tiles: move_tiles)
+      move_tiles
     end
 
     def attacked_tiles_by(color:, board_state:)
