@@ -10,7 +10,6 @@ class Board
   Y_POS = 100
   WIDTH = 600
   HEIGHT = 600
-  attr_reader :grid
 
   def initialize(
     width: WIDTH,
@@ -41,6 +40,8 @@ class Board
       end
     end
   end
+
+  attr_reader :grid
 
   private
 

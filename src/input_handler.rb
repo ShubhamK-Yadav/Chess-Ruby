@@ -4,8 +4,15 @@ class Input_Handler
   PIECE_WIDTH = 50
   PIECE_HEIGHT = 64
 
+  def initialize(board:)
+    @board = board
+    @grid = board.grid
+    register_events
+  end
+
   attr_accessor :check_tile, :origin_tile, :target_tile, :dragging_piece,
                 :valid_move_tiles, :overlay_tiles, :player_turn
+
   def register_events
     Window.on :mouse_down do |event|
       start_drag(x: event.x, y: event.y)
@@ -21,6 +28,8 @@ class Input_Handler
   end
 
   private
+
+  attr_reader :board, :grid
 
   def start_drag(x:, y:)
     tile = tile_at(x:, y:)
@@ -99,10 +108,10 @@ class Input_Handler
   end
 
   def tile_at(x:, y:)
+    tile_size = board.tile_size
     grid.flatten.each do |tile|
-      return tile if x.between?(tile.x, tile.x+tile_size) && y.between?(tile.y, tile.y+tile_size)
+      return tile if x.between?(tile.x, tile.x + tile_size) && y.between?(tile.y, tile.y + tile_size)
     end
     false
   end
-
 end
