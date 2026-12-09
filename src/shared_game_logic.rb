@@ -8,10 +8,11 @@ class SharedGameLogic
       self.player_turn = player_turn == 'white' ? 'black' : 'white'
     end
 
-    def find_king_tile(color:, board_state:)
+    def find_king_tile(board_state:)
       board_state.flatten.each do |tile|
-        return tile if tile.piece.instance_of?(King) && tile.piece.color == color
+        return tile if tile.piece.instance_of?(King) && tile.piece.color == player_turn
       end
+      nil
     end
 
     def find_safe_moves(move_tiles:, from_tile:, board_state:)
@@ -24,7 +25,12 @@ class SharedGameLogic
       end
 
       move_tiles = safe_move_tiles
-      move_tiles -= attacked_tiles_by(color: enemy_of(color: curr_piece.color)) if curr_piece.instance_of?(King)
+      if curr_piece.instance_of?(King)
+        move_tiles -= attacked_tiles_by(
+          color: enemy_color,
+          board_state:
+        )
+      end
       Renderer.highlight_valid_moves(tiles: move_tiles)
     end
 
@@ -47,13 +53,13 @@ class SharedGameLogic
       attacked_tiles
     end
 
-    def enemy_of(color:)
-      color == 'white' ? 'black' : 'white'
+    def enemy_color
+      player_turn == 'white' ? 'black' : 'white'
     end
 
-    def king_in_check?(color:, board_state:)
-      king_tile = find_king_tile(color:, board_state:)
-      attacked_tiles = attacked_tiles_by(color: enemy_of(color:), board_state:)
+    def king_in_check?(board_state:)
+      king_tile = find_king_tile(board_state:)
+      attacked_tiles = attacked_tiles_by(color: enemy_color, board_state:)
       attacked_tiles.include?(king_tile)
     end
 
@@ -66,7 +72,7 @@ class SharedGameLogic
       # simulating a move
       to.piece = piece
       from.piece = nil
-      king_safety = king_in_check?(color: player_turn, board_state:)
+      king_safety = king_in_check?(board_state:)
 
       # reverting the move
       from.piece = from_tile_piece

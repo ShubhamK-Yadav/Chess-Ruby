@@ -13,6 +13,8 @@ class Renderer
   LABEL_Z = 5
 
   class << self
+    attr_accessor :overlay_tiles, :check_tile
+
     def label_rows_and_cols(row:, col:, tile_size:)
       numerical_val = (ROWS - row).to_s
       alphabetical_val = ('a'.ord + col).chr
@@ -53,7 +55,7 @@ class Renderer
     def highlight_valid_moves(tiles:)
       return if tiles.nil?
 
-      board.overlay_tiles = tiles.map do |tile|
+      self.overlay_tiles = tiles.map do |tile|
         Square.new(
           x: tile.x,
           y: tile.y,
@@ -67,13 +69,13 @@ class Renderer
 
     def clear_highlights
       overlay_tiles&.each(&:remove)
-      board.overlay_tiles = []
+      self.overlay_tiles = []
     end
 
     def show_king_check(tile:)
       return if tile.nil?
 
-      board.check_tile = Square.new(
+      self.check_tile = Square.new(
         x: tile.x,
         y: tile.y,
         size: tile.size,
@@ -85,7 +87,7 @@ class Renderer
 
     def clear_king_check
       check_tile&.remove
-      board.check_tile = nil
+      self.check_tile = nil
     end
   end
 end

@@ -1,3 +1,5 @@
+require_relative 'shared_game_logic'
+
 class Input_Handler
   SHIFT_X_BY = 10
   SHIFT_Y_BY = 5
@@ -37,11 +39,16 @@ class Input_Handler
 
     self.origin_tile = tile
     return if origin_tile.piece.nil?
-    return unless origin_tile.piece.color == player_turn
+
+    return unless origin_tile.piece.color == SharedGameLogic.player_turn
 
     self.dragging_piece = origin_tile.piece
-    valid_move_tiles = dragging_piece.find_moves(board_state: grid, current_tile: origin_tile)
-    SharedGameLogic.find_safe_moves(move_tiles: valid_move_tiles, from_tile: origin_tile)
+    self.valid_move_tiles = dragging_piece.find_moves(board_state: grid, current_tile: origin_tile)
+    SharedGameLogic.find_safe_moves(
+      move_tiles: valid_move_tiles,
+      from_tile: origin_tile,
+      board_state: grid
+    )
   end
 
   def drag(x:, y:)
@@ -57,7 +64,7 @@ class Input_Handler
     return unless dragging_piece
 
     # change the color of the tile back to original color
-    clear_highlights
+    Renderer.clear_highlights
 
     # find the valid tiles if there is a piece selected
     self.target_tile = tile_at(x:, y:) || origin_tile
@@ -81,11 +88,11 @@ class Input_Handler
       origin_tile.piece = nil
       SharedGameLogic.change_player_turn
 
-      if king_in_check?(color: player_turn)
-        tile = find_king_tile(color: player_turn)
-        show_king_check(tile:)
+      if SharedGameLogic.king_in_check?(board_state: grid)
+        king_tile = SharedGameLogic.find_king_tile(board_state: grid)
+        Renderer.show_king_check(tile: king_tile)
       else
-        clear_king_check
+        Renderer.clear_king_check
       end
 
     elsif !valid_tile_status
