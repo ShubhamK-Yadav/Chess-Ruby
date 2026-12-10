@@ -68,6 +68,7 @@ class Input_Handler
 
     if SharedGameLogic.target_tile_valid?(origin_tile:, target_tile:, valid_move_tiles:)
       move_piece(to: target_tile)
+      pawn_promotion?(dragging_piece:, target_tile:)
       end_turn
     else
       reset_sprite
@@ -75,6 +76,12 @@ class Input_Handler
 
     self.dragging_piece = nil
     self.origin_tile = nil
+  end
+
+  def pawn_promotion?(dragging_piece:, target_tile:)
+    if dragging_piece.instance_of?(Pawn) && dragging_piece.promotion?(current_tile: target_tile)
+      Renderer.render_promotion_hud
+    end
   end
 
   def move_piece(to:)

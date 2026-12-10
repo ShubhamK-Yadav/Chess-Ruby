@@ -30,6 +30,10 @@ class Pawn < Piece
     diag_move_tiles(board_state:, current_row:, current_col:)
   end
 
+  def promotion?(current_tile:)
+    current_tile.row == promotion_row
+  end
+
   private
 
   def row_delta
@@ -60,12 +64,5 @@ class Pawn < Piece
       valid_move_tiles << tile if !tile.piece.nil? && tile&.piece&.color != color
     end
     valid_move_tiles
-  end
-
-  def promotion
-    return unless row != promotion_row
-
-    if something
-    end
   end
 end
