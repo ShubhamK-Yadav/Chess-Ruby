@@ -79,5 +79,21 @@ class SharedGameLogic
       to.piece = to_tile_piece
       king_safety
     end
+
+    # check if the target tile is a valid tile (target tile from a valid move)
+    def target_tile_valid?(origin_tile:, target_tile:, valid_move_tiles:)
+      return false if target_tile == origin_tile
+      return false if !target_tile.piece.nil? && target_tile.piece.instance_of?(King)
+
+      valid_move_tiles.include?(target_tile)
+    end
+
+    def tile_at(x:, y:, board:)
+      tile_size = board.tile_size
+      board.grid.flatten.each do |tile|
+        return tile if x.between?(tile.x, tile.x + tile_size) && y.between?(tile.y, tile.y + tile_size)
+      end
+      false
+    end
   end
 end

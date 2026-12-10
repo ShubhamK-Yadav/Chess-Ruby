@@ -33,7 +33,7 @@ class Input_Handler
                 :valid_move_tiles, :overlay_tiles, :player_turn
 
   def start_drag(x:, y:)
-    tile = tile_at(x:, y:)
+    tile = SharedGameLogic.tile_at(x:, y:, board:)
     return unless tile
 
     self.origin_tile = tile
@@ -64,9 +64,9 @@ class Input_Handler
     return unless dragging_piece
 
     Renderer.clear_highlights
-    target_tile = tile_at(x:, y:) || origin_tile
+    target_tile = SharedGameLogic.tile_at(x:, y:, board:) || origin_tile
 
-    if target_tile_valid?(target_tile:)
+    if SharedGameLogic.target_tile_valid?(origin_tile:, target_tile:, valid_move_tiles:)
       move_piece(to: target_tile)
       end_turn
     else
@@ -103,21 +103,5 @@ class Input_Handler
     return unless SharedGameLogic.king_in_check?(board_state: grid)
 
     Renderer.show_king_check(tile: SharedGameLogic.find_king_tile(board_state: grid))
-  end
-
-  # check if the target tile is a valid tile (target tile from a valid move)
-  def target_tile_valid?(target_tile:)
-    return false if target_tile == origin_tile
-    return false if !target_tile.piece.nil? && target_tile.piece.instance_of?(King)
-
-    valid_move_tiles.include?(target_tile)
-  end
-
-  def tile_at(x:, y:)
-    tile_size = board.tile_size
-    grid.flatten.each do |tile|
-      return tile if x.between?(tile.x, tile.x + tile_size) && y.between?(tile.y, tile.y + tile_size)
-    end
-    false
   end
 end
