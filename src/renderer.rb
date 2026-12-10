@@ -12,6 +12,19 @@ class Renderer
   LABEL_SIZE = 12
   LABEL_Z = 5
 
+  HUD_WIDTH = 125
+  HUD_HEIGHT = 50
+  HUD_BORDER_STROKE = 'green'.freeze
+  HUD_BORDER_WIDTH = 2
+  HUD_ITEM_GAP = 5
+
+  HUD_X = 200
+  HUD_Y = 200
+  HUD_Z = 25
+
+  HUD_PIECE_WIDTH = 25
+  HUD_PIECE_HEIGHT = 32
+
   class << self
     attr_accessor :overlay_tiles, :check_tile
 
@@ -88,6 +101,61 @@ class Renderer
     def clear_king_check
       check_tile&.remove
       self.check_tile = nil
+    end
+
+    def promotion_options
+      [Rook, Knight, Bishop, Queen]
+    end
+
+    def pick_promotion_option(color:)
+      # for each promotion_options, find their sprite and render small readable version on the hud
+      promotion_options.each_with_index do |piece_option, i|
+        image_path = "../assets/#{color}_#{piece_option.to_s.downcase}.png"
+        pp image_path
+
+        Image.new(
+          image_path,
+          x: HUD_X + HUD_ITEM_GAP + (i * (HUD_PIECE_WIDTH + HUD_ITEM_GAP)),
+          y: HUD_Y + (HUD_PIECE_HEIGHT - (HUD_HEIGHT / 2)),
+          z: HUD_Z + 10,
+          width: HUD_PIECE_WIDTH,
+          height: HUD_PIECE_HEIGHT
+        )
+      end
+    end
+
+    def render_promotion_hud
+      render_rect(
+        x: HUD_X,
+        y: HUD_Y,
+        width: HUD_WIDTH,
+        height: HUD_HEIGHT,
+        z: HUD_Z,
+        color: 'white'
+      )
+      pick_promotion_option(color: SharedGameLogic.player_turn)
+    end
+
+    def render_rect(x:, y:, width:, height:, z:, color: 'gray')
+      [
+        render_border(x:, y:, width:, height:, z:),
+        render_inner_shape(x:, y:, width:, height:, z: z + 1, color:)
+      ]
+    end
+
+    def render_border(x:, y:, width:, height:, z:)
+      Rectangle.new(x:, y:, width:, height:, z:, color: HUD_BORDER_STROKE)
+    end
+
+    def render_inner_shape(x:, y:, width:, height:, z:, color:)
+      Rectangle.new(
+        x: x + HUD_BORDER_WIDTH,
+        y: y + HUD_BORDER_WIDTH,
+        width: width - (HUD_BORDER_WIDTH * 2),
+        height: height - (HUD_BORDER_WIDTH * 2),
+        z:,
+        color:
+      )
     end
   end
 end
