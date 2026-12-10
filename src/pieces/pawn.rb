@@ -5,10 +5,6 @@ class Pawn < Piece
   TOTAL_ROWS = 8
   CAPTURE_COL_OFFSET = [-1, 1].freeze
 
-  def row_delta
-    color == 'white' ? -1 : 1
-  end
-
   def find_moves(board_state:, current_tile:)
     valid_move_tiles = Set.new
     current_row = current_tile.row
@@ -36,6 +32,14 @@ class Pawn < Piece
 
   private
 
+  def row_delta
+    color == 'white' ? -1 : 1
+  end
+
+  def promotion_row
+    color == 'white' ? 0 : 7
+  end
+
   def diag_move_tiles(board_state:, current_row:, current_col:)
     tiles = Set.new
     row = current_row + row_delta
@@ -58,6 +62,10 @@ class Pawn < Piece
     valid_move_tiles
   end
 
-  def en_passant
+  def promotion
+    return unless row != promotion_row
+
+    if something
+    end
   end
 end
