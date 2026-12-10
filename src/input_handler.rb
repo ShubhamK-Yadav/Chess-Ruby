@@ -12,9 +12,6 @@ class Input_Handler
     register_events
   end
 
-  attr_accessor :check_tile, :origin_tile, :target_tile, :dragging_piece,
-                :valid_move_tiles, :overlay_tiles, :player_turn
-
   def register_events
     Window.on :mouse_down do |event|
       start_drag(x: event.x, y: event.y)
@@ -32,6 +29,8 @@ class Input_Handler
   private
 
   attr_reader :board, :grid
+  attr_accessor :check_tile, :origin_tile, :target_tile, :dragging_piece,
+                :valid_move_tiles, :overlay_tiles, :player_turn
 
   def start_drag(x:, y:)
     tile = tile_at(x:, y:)
@@ -44,11 +43,12 @@ class Input_Handler
 
     self.dragging_piece = origin_tile.piece
     self.valid_move_tiles = dragging_piece.find_moves(board_state: grid, current_tile: origin_tile)
-    SharedGameLogic.find_safe_moves(
+    self.valid_move_tiles = SharedGameLogic.find_safe_moves(
       move_tiles: valid_move_tiles,
       from_tile: origin_tile,
       board_state: grid
     )
+    Renderer.highlight_valid_moves(tiles: valid_move_tiles)
   end
 
   def drag(x:, y:)
