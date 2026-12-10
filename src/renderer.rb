@@ -107,7 +107,7 @@ class Renderer
       [Rook, Knight, Bishop, Queen]
     end
 
-    def pick_promotion_option(color:)
+    def show_promotion_option(color:, x:, y:)
       # for each promotion_options, find their sprite and render small readable version on the hud
       promotion_options.each_with_index do |piece_option, i|
         image_path = "../assets/#{color}_#{piece_option.to_s.downcase}.png"
@@ -115,8 +115,8 @@ class Renderer
 
         Image.new(
           image_path,
-          x: HUD_X + HUD_ITEM_GAP + (i * (HUD_PIECE_WIDTH + HUD_ITEM_GAP)),
-          y: HUD_Y + (HUD_PIECE_HEIGHT - (HUD_HEIGHT / 2)),
+          x: x + HUD_ITEM_GAP + (i * (HUD_PIECE_WIDTH + HUD_ITEM_GAP)),
+          y: y + (HUD_PIECE_HEIGHT - (HUD_HEIGHT / 2)),
           z: HUD_Z + 10,
           width: HUD_PIECE_WIDTH,
           height: HUD_PIECE_HEIGHT
@@ -124,16 +124,16 @@ class Renderer
       end
     end
 
-    def render_promotion_hud
+    def render_promotion_hud(hud_x:, hud_y:)
       render_rect(
-        x: HUD_X,
-        y: HUD_Y,
+        x: hud_x,
+        y: hud_y,
         width: HUD_WIDTH,
         height: HUD_HEIGHT,
         z: HUD_Z,
         color: 'white'
       )
-      pick_promotion_option(color: SharedGameLogic.player_turn)
+      show_promotion_option(color: SharedGameLogic.player_turn, x: hud_x, y: hud_y)
     end
 
     def render_rect(x:, y:, width:, height:, z:, color: 'gray')
