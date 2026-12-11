@@ -2,7 +2,7 @@ class SharedGameLogic
   @player_turn = 'white'
 
   class << self
-    attr_accessor :player_turn
+    attr_accessor :player_turn, :promotion
 
     def change_player_turn
       self.player_turn = player_turn == 'white' ? 'black' : 'white'
@@ -94,6 +94,32 @@ class SharedGameLogic
         return tile if x.between?(tile.x, tile.x + tile_size) && y.between?(tile.y, tile.y + tile_size)
       end
       false
+    end
+
+    def promote_pawn(current_piece:, tile:)
+      return unless pawn_promotion?(current_piece:, tile:)
+
+      self.promotion = {
+        tile:,
+        color: current_piece.color,
+        hud_x: current_piece.x - 40,
+        hud_y: current_piece.y - 50
+      }
+
+      Renderer.render_promotion_hud(**promotion.slice(:hud_x, :hud_y))
+      Renderer.show_promotion_option(
+        color: promotion[:color],
+        x: promotion[:hud_x],
+        y: promotion[:hud_y]
+      )
+    end
+
+    def pawn_promotion?(current_piece:, tile:)
+      current_piece.promotion?(current_tile: tile)
+    end
+
+    def reset_pawn_promotion
+      self.promotion = nil
     end
   end
 end

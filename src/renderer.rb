@@ -26,7 +26,7 @@ class Renderer
   HUD_PIECE_HEIGHT = 32
 
   class << self
-    attr_accessor :overlay_tiles, :check_tile
+    attr_accessor :overlay_tiles, :check_tile, :promotion_images, :promotion_hud
 
     def label_rows_and_cols(row:, col:, tile_size:)
       numerical_val = (ROWS - row).to_s
@@ -107,25 +107,85 @@ class Renderer
       [Rook, Knight, Bishop, Queen]
     end
 
+    def option_at(x:, y:, promotion: nil)
+      return if promotion.nil?
+      return if promotion_images == []
+
+      hud_x = promotion[:hud_x]
+      hud_y = promotion[:hud_y]
+      selected_option = nil
+
+      promotion_options.each_with_index.find do |_option, i|
+        option_x = hud_x + HUD_ITEM_GAP + (i * (HUD_PIECE_WIDTH + HUD_ITEM_GAP))
+        option_y = hud_y + (HUD_PIECE_HEIGHT - (HUD_HEIGHT / 2))
+        selected_option = promotion_options[i] if x.between?(option_x, option_x + HUD_PIECE_WIDTH) && y.between?(hud_y, option_y + HUD_PIECE_HEIGHT)
+      end
+      selected_option
+    end
+
+    def promote_to(piece_class:, tile:, color:)
+      return unless tile && piece_class && color
+
+      remove_piece(tile:)
+      add_piece(tile:, piece_class:, color:)
+    end
+
+    def pawn_promoted?(tile:)
+      tile.piece != instance_of?(Pawn)
+    end
+
+    def add_piece(tile:, piece_class:, color:)
+      piece = piece_class.new(
+        name: piece_class,
+        tile_x: tile.x,
+        tile_y: tile.y,
+        color:
+      )
+
+      tile.piece = piece
+    end
+
+    def remove_piece(tile:)
+      tile.piece&.sprite&.remove
+      tile.piece = nil
+    end
+
+    def clear_hud
+      clear_promotion_images
+      clear_hud_rects
+    end
+
+    def clear_hud_rects
+      promotion_hud&.each(&:remove)
+      self.promotion_hud = nil
+    end
+
+    def clear_promotion_images
+      promotion_images&.each(&:remove)
+      self.promotion_images = []
+    end
+
     def show_promotion_option(color:, x:, y:)
+      self.promotion_images = []
       # for each promotion_options, find their sprite and render small readable version on the hud
       promotion_options.each_with_index do |piece_option, i|
         image_path = "../assets/#{color}_#{piece_option.to_s.downcase}.png"
-        pp image_path
 
-        Image.new(
-          image_path,
-          x: x + HUD_ITEM_GAP + (i * (HUD_PIECE_WIDTH + HUD_ITEM_GAP)),
-          y: y + (HUD_PIECE_HEIGHT - (HUD_HEIGHT / 2)),
-          z: HUD_Z + 10,
-          width: HUD_PIECE_WIDTH,
-          height: HUD_PIECE_HEIGHT
+        promotion_images.append(
+          Image.new(
+            image_path,
+            x: x + HUD_ITEM_GAP + (i * (HUD_PIECE_WIDTH + HUD_ITEM_GAP)),
+            y: y + (HUD_PIECE_HEIGHT - (HUD_HEIGHT / 2)),
+            z: HUD_Z + 10,
+            width: HUD_PIECE_WIDTH,
+            height: HUD_PIECE_HEIGHT
+          )
         )
       end
     end
 
     def render_promotion_hud(hud_x:, hud_y:)
-      render_rect(
+      self.promotion_hud = render_rect(
         x: hud_x,
         y: hud_y,
         width: HUD_WIDTH,
@@ -133,7 +193,6 @@ class Renderer
         z: HUD_Z,
         color: 'white'
       )
-      show_promotion_option(color: SharedGameLogic.player_turn, x: hud_x, y: hud_y)
     end
 
     def render_rect(x:, y:, width:, height:, z:, color: 'gray')

@@ -14,7 +14,7 @@ class Input_Handler
 
   def register_events
     Window.on :mouse_down do |event|
-      start_drag(x: event.x, y: event.y)
+      start_drag(x: event.x, y: event.y) if event.button == :left
     end
 
     Window.on :mouse_move do |event|
@@ -22,7 +22,7 @@ class Input_Handler
     end
 
     Window.on :mouse_up do |event|
-      drop(x: event.x, y: event.y)
+      drop(x: event.x, y: event.y) if event.button == :left
     end
   end
 
@@ -33,6 +33,18 @@ class Input_Handler
                 :valid_move_tiles, :overlay_tiles, :player_turn
 
   def start_drag(x:, y:)
+    promotion_active = !Renderer.promotion_hud.nil?
+    pawn_promotion = SharedGameLogic.promotion
+
+    if promotion_active
+      option = Renderer.option_at(x:, y:, promotion: SharedGameLogic.promotion)
+      Renderer.promote_to(piece_class: option, **pawn_promotion.slice(:tile, :color))
+      Renderer.clear_hud if Renderer.pawn_promoted?(tile: pawn_promotion[:tile])
+      SharedGameLogic.reset_pawn_promotion
+      end_turn
+    end
+    return if promotion_active
+
     tile = SharedGameLogic.tile_at(x:, y:, board:)
     return unless tile
 
@@ -68,24 +80,21 @@ class Input_Handler
 
     if SharedGameLogic.target_tile_valid?(origin_tile:, target_tile:, valid_move_tiles:)
       move_piece(to: target_tile)
-      promote_pawn(current_piece: dragging_piece, tile: target_tile) if dragging_piece.instance_of?(Pawn)
-      end_turn
+
+      if dragging_piece.instance_of?(Pawn)
+        SharedGameLogic.promote_pawn(
+          current_piece: dragging_piece,
+          tile: target_tile
+        )
+      end
+
+      end_turn if SharedGameLogic.promotion.nil?
     else
       reset_sprite
     end
 
     self.dragging_piece = nil
     self.origin_tile = nil
-  end
-
-  def promote_pawn(current_piece:, tile:)
-    hud_x = current_piece.x - 40
-    hud_y = current_piece.y - 50
-    Renderer.render_promotion_hud(hud_x:, hud_y:) if pawn_promotion?(current_piece:, tile:)
-  end
-
-  def pawn_promotion?(current_piece:, tile:)
-    current_piece.instance_of?(Pawn) && current_piece.promotion?(current_tile: tile)
   end
 
   def move_piece(to:)
