@@ -20,9 +20,9 @@ class Input_Handler
   attr_reader :board, :game
 
   def register_events
-    Window.on(:mouse_down) { |event| press(x: event.x, y: event.y) }
+    Window.on(:mouse_down) { |event| press(x: event.x, y: event.y) if event.button == :left }
     Window.on(:mouse_move) { |event| drag(x: event.x, y: event.y) }
-    Window.on(:mouse_up) { |event| drop(x: event.x, y: event.y) }
+    Window.on(:mouse_up) { |event| drop(x: event.x, y: event.y) if event.button == :left }
   end
 
   def press(x:, y:)
