@@ -1,5 +1,8 @@
-require_relative 'shared_game_logic'
+require_relative 'game'
+require_relative 'promotion_menu'
+require_relative 'renderer'
 
+# Turns mouse events into game actions, then updates what is on screen.
 class Input_Handler
   SHIFT_X_BY = 10
   SHIFT_Y_BY = 5
@@ -8,116 +11,71 @@ class Input_Handler
 
   def initialize(board:)
     @board = board
-    @grid = board.grid
+    @game = Game.new(board:)
     register_events
-  end
-
-  def register_events
-    Window.on :mouse_down do |event|
-      start_drag(x: event.x, y: event.y)
-    end
-
-    Window.on :mouse_move do |event|
-      drag(x: event.x, y: event.y)
-    end
-
-    Window.on :mouse_up do |event|
-      drop(x: event.x, y: event.y)
-    end
   end
 
   private
 
-  attr_reader :board, :grid
-  attr_accessor :check_tile, :origin_tile, :target_tile, :dragging_piece,
-                :valid_move_tiles, :overlay_tiles, :player_turn
+  attr_reader :board, :game
+
+  def register_events
+    Window.on(:mouse_down) { |event| press(x: event.x, y: event.y) if event.button == :left }
+    Window.on(:mouse_move) { |event| drag(x: event.x, y: event.y) }
+    Window.on(:mouse_up) { |event| drop(x: event.x, y: event.y) if event.button == :left }
+  end
+
+  def press(x:, y:)
+    game.promotion_pending? ? choose_promotion(x:, y:) : start_drag(x:, y:)
+  end
 
   def start_drag(x:, y:)
-    tile = tile_at(x:, y:)
-    return unless tile
+    tile = board.tile_at(x:, y:)
+    return unless tile&.piece&.color == game.turn
 
-    self.origin_tile = tile
-    return if origin_tile.piece.nil?
-
-    return unless origin_tile.piece.color == SharedGameLogic.player_turn
-
-    self.dragging_piece = origin_tile.piece
-    self.valid_move_tiles = dragging_piece.find_moves(board_state: grid, current_tile: origin_tile)
-    self.valid_move_tiles = SharedGameLogic.find_safe_moves(
-      move_tiles: valid_move_tiles,
-      from_tile: origin_tile,
-      board_state: grid
-    )
-    Renderer.highlight_valid_moves(tiles: valid_move_tiles)
+    @origin = tile
+    @dragged = tile.piece
+    Renderer.highlight_valid_moves(tiles: game.legal_moves(from: tile))
   end
 
   def drag(x:, y:)
-    return unless dragging_piece
-
-    dragging_piece.move_sprite(
-      x: x - PIECE_WIDTH / 2,
-      y: y - PIECE_HEIGHT / 2
-    )
+    @dragged&.move_sprite(x: x - PIECE_WIDTH / 2, y: y - PIECE_HEIGHT / 2)
   end
 
   def drop(x:, y:)
-    return unless dragging_piece
+    return unless @dragged
 
     Renderer.clear_highlights
-    target_tile = tile_at(x:, y:) || origin_tile
+    target = board.tile_at(x:, y:) || @origin
+    moved = game.move(from: @origin, to: target)
+    snap_sprite(@dragged, moved ? target : @origin)
 
-    if target_tile_valid?(target_tile:)
-      move_piece(to: target_tile)
-      end_turn
-    else
-      reset_sprite
+    if moved
+      game.promotion_pending? ? open_promotion_menu(target) : refresh_check
     end
-
-    self.dragging_piece = nil
-    self.origin_tile = nil
+    @dragged = @origin = nil
   end
 
-  def move_piece(to:)
-    to.piece&.sprite&.remove
-    to.piece = dragging_piece
-    origin_tile.piece = nil
-
-    dragging_piece.x = to.x + SHIFT_X_BY
-    dragging_piece.y = to.y + SHIFT_Y_BY
-    dragging_piece.moved = true
-    reset_sprite
+  def open_promotion_menu(tile)
+    @menu = PromotionMenu.new(tile:, color: tile.piece.color, choices: game.promotion_choices)
   end
 
-  # moves the sprite to the piece's stored position
-  def reset_sprite
-    dragging_piece.move_sprite(x: dragging_piece.x, y: dragging_piece.y)
+  # A click that misses every option leaves the menu open.
+  def choose_promotion(x:, y:)
+    return unless game.promote(@menu.option_at(x:, y:))
+
+    @menu.close
+    @menu = nil
+    refresh_check
   end
 
-  def end_turn
-    SharedGameLogic.change_player_turn
-    update_check_highlight
+  def snap_sprite(piece, tile)
+    piece.x = tile.x + SHIFT_X_BY
+    piece.y = tile.y + SHIFT_Y_BY
+    piece.move_sprite(x: piece.x, y: piece.y)
   end
 
-  def update_check_highlight
-    Renderer.clear_king_check
-    return unless SharedGameLogic.king_in_check?(board_state: grid)
-
-    Renderer.show_king_check(tile: SharedGameLogic.find_king_tile(board_state: grid))
-  end
-
-  # check if the target tile is a valid tile (target tile from a valid move)
-  def target_tile_valid?(target_tile:)
-    return false if target_tile == origin_tile
-    return false if !target_tile.piece.nil? && target_tile.piece.instance_of?(King)
-
-    valid_move_tiles.include?(target_tile)
-  end
-
-  def tile_at(x:, y:)
-    tile_size = board.tile_size
-    grid.flatten.each do |tile|
-      return tile if x.between?(tile.x, tile.x + tile_size) && y.between?(tile.y, tile.y + tile_size)
-    end
-    false
+  def refresh_check
+    Renderer.show_king_check(tile: game.checked_king_tile)
   end
 end
